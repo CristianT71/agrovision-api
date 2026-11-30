@@ -18,7 +18,7 @@ export class ManifiestoModelosController {
 
     // La app consulta como mucho una vez al día; el margen cubre varios teléfonos tras la misma IP
     @Get("current")
-    @Throttle({ publico: { limit: 60, ttl: 60_000 } })
+    @Throttle({ publico: { limit: 120, ttl: 60_000 } })
     async actual(@Query() consulta: ConsultarManifiestoDto, @Res({ passthrough: true }) res: Response) {
         const manifiesto = await this.obtenerManifiestoService.ejecutar(consulta);
 
@@ -33,7 +33,7 @@ export class ManifiestoModelosController {
 
     // Cada instalación descarga tres archivos (modelo, etiquetas y calibración)
     @Get(":version/:artefacto")
-    @Throttle({ publico: { limit: 30, ttl: 60_000 } })
+    @Throttle({ publico: { limit: 150, ttl: 60_000 } })
     async artefacto(@Param() params: ArtefactoParamsDto, @Res({ passthrough: true }) res: Response) {
         const { flujo, tamano, tipoMime, nombre } = await this.descargarArtefactoService.ejecutar(params);
 

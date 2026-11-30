@@ -51,7 +51,7 @@ describe("GET /api/public/v1/zone-rules (unidad, sin sockets)", () => {
         expect(esRutaPublica({ getHandler: () => handler, getClass: () => clase } as unknown as ExecutionContext)).toBe(
             true,
         );
-        expect(Reflect.getMetadata(THROTTLER_LIMIT + "publico", handler)).toBe(60);
+        expect(Reflect.getMetadata(THROTTLER_LIMIT + "publico", handler)).toBe(300);
     });
 
     it("200 con ETag y solo tipoEnfermedad, version, calibrada y filas", async () => {

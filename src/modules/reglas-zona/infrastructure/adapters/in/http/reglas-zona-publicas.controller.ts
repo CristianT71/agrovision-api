@@ -21,7 +21,7 @@ export class ReglasZonaPublicasController {
     constructor(@Inject(REGLAS_ZONA_PUBLICAS) private readonly publicas: IReglasZonaPublicas) {}
 
     @Get()
-    @Throttle({ publico: { limit: 60, ttl: 60_000 } })
+    @Throttle({ publico: { limit: 300, ttl: 60_000 } })
     async obtener(
         @Query() query: ConsultaPublicaReglasZonaDto,
         @Headers("if-none-match") ifNoneMatch: string | undefined,

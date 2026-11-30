@@ -14,7 +14,7 @@ export class AppTelemetriaController {
     // La validación real la hace el dominio.
     @Post("field-metrics")
     @HttpCode(HttpStatus.ACCEPTED)
-    @Throttle({ publico: { limit: 120, ttl: 60_000 } })
+    @Throttle({ publico: { limit: 600, ttl: 60_000 } })
     async registrar(@Body() mapa: Record<string, unknown>): Promise<void> {
         await this.registrarEventoService.ejecutar(mapa ?? {});
     }
