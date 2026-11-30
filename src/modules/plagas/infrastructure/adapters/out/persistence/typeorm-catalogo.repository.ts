@@ -25,7 +25,7 @@ export class TypeOrmCatalogoRepository implements ICatalogoRepository {
             const filas = await manager.query<FilaCatalogo[]>(
                 `SELECT p.catalog_id AS "catalogId", p.nombre_cientifico AS "nombreCientifico",
                     p.nombre_comun AS "nombreComun", p.cultivo, p.organos_afectados AS "organosAfectados",
-                    p.descripcion, p.medidas_contencion AS "medidasContencion", p.protocolo_quimico AS "protocoloQuimico",
+                    p.descripcion, p.sintomas, p.medidas_contencion AS "medidasContencion", p.protocolo_quimico AS "protocoloQuimico",
                     p.foto_url AS "fotoUrl", p.catalog_version AS version, p.tipo,
                     ARRAY(SELECT s.sinonimo FROM sinonimos_plaga s WHERE s.plaga_id = p.id ORDER BY s.sinonimo) AS sinonimos,
                     a.nombre_agronomo AS "nombreAgronomo", a.numero_tarjeta AS "numeroTarjeta", a.fecha_aval AS "fechaAval"
@@ -38,13 +38,12 @@ export class TypeOrmCatalogoRepository implements ICatalogoRepository {
                 ORDER BY p.catalog_id`,
                 [since === undefined ? null : new Date(since)],
             );
-            const bajas =
-                since === undefined
-                    ? []
-                    : await manager.query<{ catalogId: string }[]>(
-                          `SELECT catalog_id AS "catalogId" FROM plagas_catalogo_bajas WHERE deleted_at >= $1 ORDER BY catalog_id`,
-                          [new Date(since)],
-                      );
+            // Sin cursor van todas las bajas: una instalación nueva trae fichas de fábrica que pueden haberse retirado
+            const bajas = await manager.query<{ catalogId: string }[]>(
+                `SELECT catalog_id AS "catalogId" FROM plagas_catalogo_bajas
+                 WHERE ($1::timestamptz IS NULL OR deleted_at >= $1::timestamptz) ORDER BY catalog_id`,
+                [since === undefined ? null : new Date(since)],
+            );
             const fichas: FichaCatalogo[] = filas.map(({ nombreAgronomo, numeroTarjeta, fechaAval, ...ficha }) => ({
                 ...ficha,
                 ...(nombreAgronomo && numeroTarjeta && fechaAval

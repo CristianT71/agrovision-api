@@ -33,7 +33,8 @@ export function aPestDto(ficha: FichaCatalogo, fotos: IFotosCatalogo): PestDto {
         localSynonyms: [...ficha.sinonimos].sort(),
         crop: enumerado(ficha.cultivo),
         affectedOrgans: ficha.organosAfectados.map(enumerado).sort(),
-        description: ficha.descripcion,
+        // La app muestra este texto bajo «Cómo se ve»: son los síntomas, con su fuente
+        description: ficha.sintomas?.trim() || ficha.descripcion,
         recommendations: aprobado
             ? [
                   ...(ficha.medidasContencion.trim()
