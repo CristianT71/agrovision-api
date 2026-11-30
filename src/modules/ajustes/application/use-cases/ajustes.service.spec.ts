@@ -64,7 +64,7 @@ describe("Ajustes - casos de uso", () => {
 
         const resultado = await servicio.guardarSistema({ asignacionAutomatica: true }, "admin-1");
 
-        expect(resultado).toMatchObject({ asignacionAutomatica: true, expiracionSesion: "30 minutos" });
+        expect(resultado).toMatchObject({ asignacionAutomatica: true, expiracionSesion: "7 días" });
         expect(guardarSistema).toHaveBeenCalledWith({ asignacionAutomatica: true }, "admin-1");
     });
 });

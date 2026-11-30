@@ -3,7 +3,7 @@ export const IDIOMAS = ["Español (Colombia)", "Español (México)", "English (U
 export const ZONAS_HORARIAS = ["Bogotá (UTC−5)", "Ciudad de México (UTC−6)", "Lima (UTC−5)", "Quito (UTC−5)"] as const;
 export const UMBRALES_PLAGA = ["3 casos/semana", "5 casos/semana", "8 casos/semana", "10 casos/semana"] as const;
 export const CARGAS_MAXIMAS = ["5 casos", "10 casos", "15 casos", "Sin límite"] as const;
-export const EXPIRACIONES = ["15 minutos", "30 minutos", "1 hora", "4 horas"] as const;
+export const EXPIRACIONES = ["1 día", "7 días", "15 días", "30 días"] as const;
 
 // "10 casos" -> 10; "Sin límite" -> null
 export function cargaMaximaComoNumero(valor: string): number | null {
@@ -17,11 +17,11 @@ export function umbralPlagaComoNumero(valor: string): number {
     return Number.isNaN(numero) ? parseInt(AJUSTES_SISTEMA_POR_DEFECTO.umbralPlagaNueva, 10) : numero;
 }
 
-// "15 minutos" -> 15; "1 hora" -> 60; "4 horas" -> 240
+// "1 día" -> 1440; "7 días" -> 10080
 export function minutosDeExpiracion(valor: string): number {
     const numero = parseInt(valor, 10);
-    if (Number.isNaN(numero)) return parseInt(AJUSTES_SISTEMA_POR_DEFECTO.expiracionSesion, 10);
-    return /hora/i.test(valor) ? numero * 60 : numero;
+    const dias = Number.isNaN(numero) ? parseInt(AJUSTES_SISTEMA_POR_DEFECTO.expiracionSesion, 10) : numero;
+    return dias * 24 * 60;
 }
 
 // ---------- Personales: cada cuenta tiene los suyos ----------
@@ -71,5 +71,5 @@ export const AJUSTES_SISTEMA_POR_DEFECTO: AjustesSistema = {
     asignacionAutomatica: false,
     cargaMaximaAgronomo: "10 casos", // RF-08.4
     umbralPlagaNueva: "5 casos/semana", // RF-06.7
-    expiracionSesion: "30 minutos", // RNF-02.2
+    expiracionSesion: "7 días", // RNF-02.2
 };

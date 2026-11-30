@@ -1,19 +1,17 @@
 import type { RolUsuario } from "./usuario.entity";
 
-// RNF-02.2: el panel cierra la sesión tras 30 minutos sin actividad. La app móvil del productor
-// trabaja en campo y a veces sin señal: su sesión dura 30 días para no pedirle el código a diario.
+// RNF-02.2: la sesión se cierra tras un tiempo SIN ENTRAR y cada uso reinicia la cuenta. Cada código
+// nuevo es un SMS que se paga: por eso el panel dura 7 días y la app del productor, que trabaja en
+// campo y a veces sin señal, 30 días.
 const MINUTOS_INACTIVIDAD: Record<RolUsuario, number> = {
-    admin: 30,
-    agronomo: 30,
+    admin: 7 * 24 * 60,
+    agronomo: 7 * 24 * 60,
     productor: 30 * 24 * 60,
 };
 
-// Duración máxima del token aunque haya actividad: obliga a iniciar sesión de nuevo cada cierto tiempo
-const HORAS_MAXIMAS: Record<RolUsuario, number> = {
-    admin: 12,
-    agronomo: 12,
-    productor: 30 * 24,
-};
+// Tope técnico del token firmado: quien usa la cuenta no vuelve a pedir código antes de un año.
+// La sesión se puede revocar antes en el servidor (cerrar sesión o desactivar la cuenta).
+const DIAS_MAXIMOS = 365;
 
 export type MotivoSesionInvalida = "cerrada" | "inactividad" | "vencida";
 
@@ -32,7 +30,7 @@ export class SesionUsuario {
 
     public static iniciar(datos: { id: string; usuarioId: string; rol: RolUsuario }): SesionUsuario {
         const ahora = new Date();
-        const expiraEn = new Date(ahora.getTime() + HORAS_MAXIMAS[datos.rol] * 60 * 60 * 1000);
+        const expiraEn = new Date(ahora.getTime() + DIAS_MAXIMOS * 24 * 60 * 60 * 1000);
 
         return new SesionUsuario(datos.id, datos.usuarioId, datos.rol, ahora, expiraEn, ahora);
     }

@@ -8,7 +8,7 @@ describe("AjustesPoliticaSesionAdapter", () => {
 
     beforeEach(() => {
         jest.useFakeTimers({ now: new Date("2026-11-04T10:00:00Z") });
-        expiracion = "1 hora";
+        expiracion = "1 día";
         obtenerSistema = jest.fn(() => Promise.resolve({ expiracionSesion: expiracion }));
         adaptador = new AjustesPoliticaSesionAdapter({ obtenerSistema } as unknown as AjustesService);
     });
@@ -18,7 +18,7 @@ describe("AjustesPoliticaSesionAdapter", () => {
     });
 
     it("traduce el ajuste a minutos", async () => {
-        expect(await adaptador.minutosInactividadPanel()).toBe(60);
+        expect(await adaptador.minutosInactividadPanel()).toBe(1440);
     });
 
     it("no lee la base en cada petición: recuerda el valor unos segundos", async () => {
@@ -30,9 +30,9 @@ describe("AjustesPoliticaSesionAdapter", () => {
 
     it("pasado ese tiempo toma el cambio del administrador", async () => {
         await adaptador.minutosInactividadPanel();
-        expiracion = "15 minutos";
+        expiracion = "7 días";
         jest.setSystemTime(new Date("2026-11-04T10:01:00Z"));
 
-        expect(await adaptador.minutosInactividadPanel()).toBe(15);
+        expect(await adaptador.minutosInactividadPanel()).toBe(10080);
     });
 });
