@@ -15,6 +15,7 @@ import { elegirProveedorSms } from "./infrastructure/adapters/out/sms/proveedor-
 import { LoggerSmsAdapter } from "./infrastructure/adapters/out/sms/logger-sms.adapter";
 import { FijoSmsAdapter } from "./infrastructure/adapters/out/sms/fijo-sms.adapter";
 import { CODIGOS_FIJOS, leerCodigosFijos, type CodigosFijos } from "./application/use-cases/codigos-fijos";
+import { CUENTA_PRUEBA, leerCuentaPrueba, type CuentaPrueba } from "./application/use-cases/cuenta-prueba";
 import { AuthController } from "./infrastructure/adapters/in/http/auth.controller";
 import { JwtStrategy } from "./infrastructure/adapters/in/http/strategies/jwt.strategy";
 import { USUARIO_REPOSITORY } from "./domain/ports/out/usuario.repository";
@@ -118,6 +119,23 @@ import { AjustesPoliticaSesionAdapter } from "./infrastructure/adapters/out/ajus
                           productor: configService.get<string>("OTP_FIJO_PRODUCTOR"),
                       })
                     : null,
+        },
+        {
+            // Acceso para la revisión de Google Play; null si no se definen las dos variables
+            provide: CUENTA_PRUEBA,
+            inject: [ConfigService],
+            useFactory: (configService: ConfigService): CuentaPrueba | null => {
+                const cuenta = leerCuentaPrueba({
+                    telefono: configService.get<string>("OTP_PRUEBA_TELEFONO"),
+                    codigo: configService.get<string>("OTP_PRUEBA_CODIGO"),
+                });
+                if (cuenta) {
+                    new Logger("AutenticacionModule").warn(
+                        "Cuenta de prueba activa: un número de productor entra con código fijo y sin SMS.",
+                    );
+                }
+                return cuenta;
+            },
         },
     ],
     exports: [SolicitarOtpService, ValidarOtpService, JwtModule, PassportModule],

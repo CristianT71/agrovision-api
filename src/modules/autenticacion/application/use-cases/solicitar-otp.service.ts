@@ -18,6 +18,7 @@ import { v4 as uuidv4 } from "uuid";
 import { PresupuestoRegistrosOtp } from "./presupuesto-registros-otp";
 import { ColaPorClave } from "../../../../common/utils/cola-por-clave";
 import { CODIGOS_FIJOS, type CodigosFijos } from "./codigos-fijos";
+import { CUENTA_PRUEBA, type CuentaPrueba } from "./cuenta-prueba";
 
 const SEGUNDOS_ENTRE_SOLICITUDES = 30;
 const MINUTOS_VIGENCIA_OTP = 5;
@@ -44,6 +45,10 @@ export class SolicitarOtpService implements ISolicitarOtpUseCase {
         @Optional()
         @Inject(CODIGOS_FIJOS)
         private readonly codigosFijos?: CodigosFijos | null,
+        // El número que se entrega a quien revisa la app en Google Play (null si no está configurado)
+        @Optional()
+        @Inject(CUENTA_PRUEBA)
+        private readonly cuentaPrueba?: CuentaPrueba | null,
     ) {}
 
     async ejecutar(comando: SolicitarOtpCommand): Promise<{ mensaje: string; esperaSegundos: number }> {
@@ -74,16 +79,23 @@ export class SolicitarOtpService implements ISolicitarOtpUseCase {
 
         const usuarioId = usuario.id;
         const rol = usuario.rol;
-        const codigoOtp = await this.porCuenta.ejecutar(usuarioId, () => this.reservarCodigo(usuarioId, rol));
+        // La cuenta de prueba solo vale como productor: si ese número fuera de un administrador o de un
+        // agrónomo, entra como cualquiera, con código al azar y SMS
+        const codigoPrueba =
+            rol === "productor" && this.cuentaPrueba?.telefono === telefono ? this.cuentaPrueba.codigo : undefined;
+        const codigoOtp = await this.porCuenta.ejecutar(usuarioId, () =>
+            this.reservarCodigo(usuarioId, rol, codigoPrueba),
+        );
 
-        // 4. Enviar mediante el puerto SMS (Twilio/Zavu/Logger), ya con el código guardado
-        await this.smsService.enviarOtp(telefono, codigoOtp);
+        // 4. Enviar mediante el puerto SMS (Twilio/Zavu/Logger), ya con el código guardado.
+        //    A la cuenta de prueba no se le envía nada: quien revisa ya tiene el código
+        if (!codigoPrueba) await this.smsService.enviarOtp(telefono, codigoOtp);
 
         return { mensaje: "Código OTP enviado exitosamente.", esperaSegundos: SEGUNDOS_ENTRE_SOLICITUDES };
     }
 
     // Comprueba la espera y el tope de la cuenta y guarda un código nuevo. Devuelve el código.
-    private async reservarCodigo(usuarioId: string, rol: RolUsuario): Promise<string> {
+    private async reservarCodigo(usuarioId: string, rol: RolUsuario, codigoPrueba?: string): Promise<string> {
         // 2. Verificar la regla de los 30 segundos (RF-01.5)
         const ultimaSesion = await this.sesionOtpRepository.findUltimaPorUsuarioId(usuarioId);
         if (ultimaSesion && !ultimaSesion.puedeSolicitarNuevoOtp(SEGUNDOS_ENTRE_SOLICITUDES)) {
@@ -106,7 +118,8 @@ export class SolicitarOtpService implements ISolicitarOtpUseCase {
 
         // 3. Generar código numérico de 6 dígitos con un generador criptográfico
         //    (en demostración, con SMS_PROVIDER=fijo, es el código fijo del rol de la cuenta)
-        const codigoOtp = this.codigosFijos?.para(rol) ?? randomInt(0, 1_000_000).toString().padStart(6, "0");
+        const codigoOtp =
+            codigoPrueba ?? this.codigosFijos?.para(rol) ?? randomInt(0, 1_000_000).toString().padStart(6, "0");
 
         const nuevaSesion = SesionOtp.crear({
             id: uuidv4(),

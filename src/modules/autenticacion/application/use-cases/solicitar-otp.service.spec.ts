@@ -224,4 +224,44 @@ describe("SolicitarOtpService", () => {
             await expect(limitado.ejecutar({ telefono: TELEFONO })).rejects.toMatchObject({ status: 429 });
         });
     });
+
+    describe("cuenta de prueba", () => {
+        const PRUEBA = { telefono: TELEFONO, codigo: "482913" };
+
+        function conCuentaPrueba(registrado: Usuario | null) {
+            return new SolicitarOtpService(
+                { findByTelefono: () => Promise.resolve(registrado), findById: jest.fn(), guardar: usuarioGuardado },
+                {
+                    findUltimaPorUsuarioId: () => Promise.resolve(null),
+                    contarDesde: () => Promise.resolve(0),
+                    guardar: sesionGuardada,
+                } as never,
+                { enviarOtp },
+                undefined,
+                null,
+                PRUEBA,
+            );
+        }
+
+        it("guarda el código fijo y no envía SMS al número de prueba", async () => {
+            await conCuentaPrueba(null).ejecutar({ telefono: TELEFONO, rolSeleccionado: "productor" });
+
+            expect(sesionGuardada.mock.calls[0][0].coincide("482913")).toBe(true);
+            expect(enviarOtp).not.toHaveBeenCalled();
+        });
+
+        it("envía SMS como siempre a cualquier otro número", async () => {
+            await conCuentaPrueba(null).ejecutar({ telefono: "+573209998877", rolSeleccionado: "productor" });
+
+            expect(enviarOtp).toHaveBeenCalledTimes(1);
+        });
+
+        it("no abre una cuenta de administrador aunque use el número de prueba", async () => {
+            const admin = new Usuario("u-1", TELEFONO, "admin", "activo", new Date());
+
+            await conCuentaPrueba(admin).ejecutar({ telefono: TELEFONO });
+
+            expect(enviarOtp).toHaveBeenCalledTimes(1);
+        });
+    });
 });
