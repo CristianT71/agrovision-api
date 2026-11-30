@@ -4,6 +4,18 @@
 {$DOMINIOS} {
 	encode zstd gzip
 
+	# Cabeceras de seguridad: solo https, sin adivinar tipos, sin incrustar el panel en páginas ajenas
+	# y sin anunciar con qué está hecho el servidor
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-X-Powered-By
+		defer
+	}
+
 	# Los vuelos llegan a 2 GB por archivo
 	request_body {
 		max_size 2100MB
