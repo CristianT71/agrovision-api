@@ -54,3 +54,9 @@ export class RevocarConsentimientoDto {
     @Equals(true, { message: "Debes confirmar explícitamente la revocación del consentimiento." })
     confirmacion: boolean;
 }
+
+export class EliminarCuentaDto {
+    // Borrar es irreversible: se exige confirmarlo de forma explícita
+    @Equals(true, { message: "Confirma que quieres eliminar tu cuenta y tus datos." })
+    confirmacion: boolean;
+}
