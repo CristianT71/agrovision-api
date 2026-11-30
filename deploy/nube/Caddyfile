@@ -2,6 +2,11 @@
 # (una o varias direcciones separadas por coma, por ejemplo: agrovision.sbs, nube.agrovision.sbs).
 # Sirve el panel (archivos estáticos en /srv/panel) y reenvía /api y /archivos a la API.
 {$DOMINIOS} {
+	# Solo Let's Encrypt: la app ancla sus raíces; otra autoridad de respaldo la dejaría sin conexión
+	tls {
+		issuer acme
+	}
+
 	encode zstd gzip
 
 	# Cabeceras de seguridad: solo https, sin adivinar tipos, sin incrustar el panel en páginas ajenas
