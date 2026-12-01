@@ -24,6 +24,8 @@ import { AjustesModule } from "./modules/ajustes/ajustes.module";
 import { VuelosModule } from "./modules/vuelos/vuelos.module";
 import { ReglasZonaModule } from "./modules/reglas-zona/reglas-zona.module";
 
+import { PlataformaModule } from "./modules/plataforma/plataforma.module";
+
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -66,6 +68,7 @@ import { ReglasZonaModule } from "./modules/reglas-zona/reglas-zona.module";
         AjustesModule,
         VuelosModule,
         ReglasZonaModule,
+        PlataformaModule,
     ],
     controllers: [],
     providers: [{ provide: APP_GUARD, useClass: ThrottlerPorUsuarioGuard }],

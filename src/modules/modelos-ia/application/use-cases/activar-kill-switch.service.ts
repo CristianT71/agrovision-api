@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { v4 as uuidv4 } from "uuid";
 import type {
     ActivarKillSwitchCommand,
@@ -8,6 +8,10 @@ import type {
 import { MODELO_IA_REPOSITORY, type IModeloIaRepository } from "../../domain/ports/out/modelo-ia.repository";
 import { RegistroAuditoria } from "../../domain/entities/registro-auditoria.entity";
 import { aModeloVista } from "./modelo-vista";
+import {
+    NOTIFICADOR_DESPLIEGUES,
+    type INotificadorDespliegues,
+} from "../../domain/ports/out/notificador-despliegues.port";
 
 // RF-09.3 y RF-09.4: retiro de emergencia de una versión publicada, con causa documentada y auditada
 @Injectable()
@@ -15,6 +19,9 @@ export class ActivarKillSwitchService implements IActivarKillSwitchUseCase {
     constructor(
         @Inject(MODELO_IA_REPOSITORY)
         private readonly modeloRepository: IModeloIaRepository,
+        @Optional()
+        @Inject(NOTIFICADOR_DESPLIEGUES)
+        private readonly despliegues?: INotificadorDespliegues,
     ) {}
 
     async ejecutar(comando: ActivarKillSwitchCommand): Promise<ModeloVista> {
@@ -44,6 +51,11 @@ export class ActivarKillSwitchService implements IActivarKillSwitchUseCase {
                 "Otro administrador cambió el pipeline al mismo tiempo. Recarga e inténtalo de nuevo.",
             );
         }
+
+        await this.despliegues?.avisar(
+            `Modelo ${modelo.version} detenido`,
+            `Se activó el kill-switch: ${modelo.motivoKillSwitch}`,
+        );
 
         return aModeloVista(modelo);
     }

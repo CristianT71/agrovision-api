@@ -5,27 +5,10 @@ Estado al 2026-11-22. Salen de la primera prueba real del informe en PDF (vuelo 
 
 ## Informe en PDF (flujo 03 y servicio de índices)
 
-El informe salió completo en menos de un minuto y no diagnostica ni recomienda productos. Lo que hay que ajustar:
-
-1. **Capturas: el informe dice 11 y los índices usan 4.** La portada y el resumen cuentan las 11 capturas del vuelo,
-   pero los índices salen de 4 ("las capturas inclinadas no se usan"). El mosaico dice "11 capturas cenitales", que
-   contradice a los índices. Hay que decir en la portada cuántas capturas entraron realmente al cálculo.
-   *Depende del servicio de índices (código de Kevin).*
-2. **RTK: el informe y el panel no coinciden.** El panel muestra "RTK fijo 0 % (0 de 56)", pero el informe dice que
-   las huellas y el mosaico se calculan "con el GPS RTK" y cita `rtkPct` de 100. Sin RTK fijo, la ubicación de las
-   zonas no tiene precisión centimétrica. Aclarar qué mide cada campo y no sugerir una precisión que no existe.
-3. **Nombres internos en el texto.** Salen `(variabilidadEspacial)`, `(NDRE)`, `rtkFijoPct es nulo` y `rtkPct`.
-   Corregir el mensaje de instrucciones del flujo 03 para que no use nombres de campos técnicos.
-4. **La mediana del NDVI no cuadra:** 0,82 en la tabla y 0,83 en el texto de la página 2. Revisar la verificación de
-   cifras, que debía detectarlo.
-5. **La observación de la foto RGB** ("hileras de café… sin daños visibles") sale de una sola imagen. Presentarla
-   como observación del modelo de visión y no como medición.
-
-### Pregunta para Kevin
-
-> ¿Cómo elige el servicio de índices las 4 capturas que usa de las 11 del vuelo, y por qué el mosaico dice "11
-> capturas cenitales"? Además, el panel muestra RTK fijo 0 % y el informe habla de GPS RTK con `rtkPct` de 100:
-> ¿qué mide cada uno?
+Corregido el 2026-12-01 en el flujo 03: la portada distingue las capturas del vuelo de las usadas en los índices, el
+texto del mosaico no afirma GPS RTK sin solución fija, no salen nombres internos de los datos, las medianas mal
+copiadas se corrigen en código y las observaciones de la foto se presentan como apreciaciones del modelo de visión.
+**Falta comprobarlo generando un informe nuevo.**
 
 ## Modelo de IA 3.0.0
 

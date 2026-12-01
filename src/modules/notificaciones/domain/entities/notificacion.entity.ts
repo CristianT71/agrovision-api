@@ -10,6 +10,8 @@ export type TipoNotificacion =
     | "cuenta_validada"
     | "alerta_plaga"
     | "permiso_contacto"
+    | "despliegue_modelo"
+    | "fallo_ota"
     | "sistema";
 
 // A qué apunta la notificación para que el frontend lleve al usuario al caso o ficha

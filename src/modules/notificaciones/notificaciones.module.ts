@@ -15,6 +15,8 @@ import { TypeOrmConsultaUsuariosAdapter } from "./infrastructure/adapters/out/pe
 import { TypeOrmUsuarioEntity } from "../autenticacion/infrastructure/adapters/out/persistence/typeorm-usuario.entity";
 import { NotificacionesController } from "./infrastructure/adapters/in/http/notificaciones.controller";
 
+import { PREFERENCIAS_EVENTOS } from "./domain/ports/out/preferencias-eventos.port";
+import { TypeOrmPreferenciasEventosAdapter } from "./infrastructure/adapters/out/persistence/typeorm-preferencias-eventos.adapter";
 import { NOTIFICACION_REPOSITORY } from "./domain/ports/out/notificacion.repository";
 import { CONSULTA_USUARIOS } from "./domain/ports/out/consulta-usuarios.port";
 
@@ -37,6 +39,10 @@ import { MarcarTodasLeidasService } from "./application/use-cases/marcar-todas-l
         MarcarNotificacionLeidaService,
         MarcarTodasLeidasService,
         PreferenciasCorreoService,
+        {
+            provide: PREFERENCIAS_EVENTOS,
+            useClass: TypeOrmPreferenciasEventosAdapter,
+        },
         {
             provide: PREFERENCIAS_CORREO,
             useClass: TypeOrmPreferenciasCorreoAdapter,

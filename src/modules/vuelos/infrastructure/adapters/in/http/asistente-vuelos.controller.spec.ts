@@ -22,6 +22,8 @@ import { ASISTENTE_IA } from "../../../../domain/ports/out/asistente-ia.port";
 import { VUELOS_REPOSITORY } from "../../../../domain/ports/out/vuelos.repository";
 import { AsistenteVuelosService } from "../../../../application/use-cases/asistente-vuelos.service";
 import { AsistenteOcupadoError, InformeAsistenteError } from "../../../../domain/errors/vuelos.error";
+import { ConsentimientoIaGuard } from "./guards/consentimiento-ia.guard";
+import { AjustesService } from "../../../../../ajustes/application/use-cases/ajustes.service";
 
 jest.mock("../../../../../../common/guards/jwt-auth.guard", () => ({ JwtAuthGuard: class {} }));
 // @nestjs/jwt es ESM: el guard de límites solo necesita verifyAsync, que aquí siempre falla (cuenta por IP)
@@ -46,6 +48,7 @@ const mensaje = { sessionId: "sesion-1", chatInput: "¿Cómo está el vigor?" };
 
 const repo = { obtener: jest.fn() };
 const ia = { conversar: jest.fn(), descargarInforme: jest.fn() };
+const ajustes = { obtenerPersonales: jest.fn() };
 
 async function crearApp() {
     const modulo = await Test.createTestingModule({
@@ -64,6 +67,8 @@ async function crearApp() {
             { provide: ASISTENTE_VUELOS, useClass: AsistenteVuelosService },
             { provide: VUELOS_REPOSITORY, useValue: repo },
             { provide: ASISTENTE_IA, useValue: ia },
+            ConsentimientoIaGuard,
+            { provide: AjustesService, useValue: ajustes },
         ],
     })
         .overrideGuard(JwtAuthGuard)
@@ -80,6 +85,7 @@ beforeEach(() => {
     jest.resetAllMocks();
     repo.obtener.mockResolvedValue({ id });
     ia.conversar.mockResolvedValue({ output: "Vigor alto" });
+    ajustes.obtenerPersonales.mockResolvedValue({ aceptaImagenesIa: true });
 });
 
 describe("Asistente de vuelos (chat e informe)", () => {
@@ -181,5 +187,15 @@ describe("Límite del chat por cuenta", () => {
         }
         await peticionSinSocket(app).post(`/api/vuelos/${id}/chat`).set("x-rol", "admin").send(mensaje).expect(429);
         expect(ia.conversar).toHaveBeenCalledTimes(10);
+    });
+});
+
+describe("Permiso para enviar imágenes a la IA", () => {
+    it("sin aceptarlo responde 403 y no llama a n8n", async () => {
+        ajustes.obtenerPersonales.mockResolvedValue({ aceptaImagenesIa: false });
+        const app = await crearApp();
+        await peticionSinSocket(app).post(`/api/vuelos/${id}/chat`).set("x-rol", "admin").send(mensaje).expect(403);
+        expect(ia.conversar).not.toHaveBeenCalled();
+        await app.close();
     });
 });

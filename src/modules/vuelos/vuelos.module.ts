@@ -3,6 +3,8 @@ import { LECTURA_CORRELACION_APP } from "./domain/ports/out/correlacion-app.port
 import { TypeOrmCorrelacionAppAdapter } from "./infrastructure/adapters/out/persistence/typeorm-correlacion-app.adapter";
 import { CORRELACION_APP } from "./domain/ports/in/correlacion-app.port";
 import { Module } from "@nestjs/common";
+import { AjustesModule } from "../ajustes/ajustes.module";
+import { ConsentimientoIaGuard } from "./infrastructure/adapters/in/http/guards/consentimiento-ia.guard";
 import { ASISTENTE_VUELOS } from "./domain/ports/in/asistente-vuelos.port";
 import { ASISTENTE_IA } from "./domain/ports/out/asistente-ia.port";
 import { AsistenteVuelosService } from "./application/use-cases/asistente-vuelos.service";
@@ -30,6 +32,7 @@ import { SubidaVueloInterceptor } from "./infrastructure/adapters/in/http/subida
 import { VueloExistenteGuard } from "./infrastructure/adapters/in/http/guards/vuelo-existente.guard";
 
 @Module({
+    imports: [AjustesModule],
     controllers: [MediosVuelosController, VuelosController, VuelosServicioController, AsistenteVuelosController],
     providers: [
         { provide: LECTURA_CORRELACION_APP, useClass: TypeOrmCorrelacionAppAdapter },
@@ -47,6 +50,7 @@ import { VueloExistenteGuard } from "./infrastructure/adapters/in/http/guards/vu
         SubidaVueloInterceptor,
         VueloExistenteGuard,
         LlaveServicioGuard,
+        ConsentimientoIaGuard,
     ],
 })
 export class VuelosModule {}

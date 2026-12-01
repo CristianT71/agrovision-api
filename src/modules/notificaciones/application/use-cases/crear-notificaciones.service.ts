@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { v4 as uuidv4 } from "uuid";
 import type {
     ICrearNotificacionesUseCase,
@@ -7,6 +7,7 @@ import type {
 import { NOTIFICACION_REPOSITORY, type INotificacionRepository } from "../../domain/ports/out/notificacion.repository";
 import { ENVIADOR_CORREO, type IEnviadorCorreo } from "../../domain/ports/out/enviador-correo.port";
 import { CONSULTA_USUARIOS, type IConsultaUsuarios } from "../../domain/ports/out/consulta-usuarios.port";
+import { PREFERENCIAS_EVENTOS, type IPreferenciasEventos } from "../../domain/ports/out/preferencias-eventos.port";
 import { Notificacion, type TipoNotificacion } from "../../domain/entities/notificacion.entity";
 
 // Puerta de entrada del resto del sistema: los demás módulos notifican por aquí (RF-02.5)
@@ -19,6 +20,9 @@ export class CrearNotificacionesService implements ICrearNotificacionesUseCase {
         private readonly consultaUsuarios: IConsultaUsuarios,
         @Inject(ENVIADOR_CORREO)
         private readonly enviadorCorreo: IEnviadorCorreo,
+        @Optional()
+        @Inject(PREFERENCIAS_EVENTOS)
+        private readonly preferencias?: IPreferenciasEventos,
     ) {}
 
     private readonly logger = new Logger(CrearNotificacionesService.name);
@@ -27,7 +31,8 @@ export class CrearNotificacionesService implements ICrearNotificacionesUseCase {
         // Sin destinatarios no se consulta nada
         if (datos.length === 0) return 0;
 
-        const pendientes = opciones?.evitarDuplicadasNoLeidas ? await this.sinDuplicadas(datos) : datos;
+        const deseadas = await this.segunPreferencias(datos);
+        const pendientes = opciones?.evitarDuplicadasNoLeidas ? await this.sinDuplicadas(deseadas) : deseadas;
 
         if (pendientes.length === 0) return 0;
 
@@ -96,6 +101,18 @@ export class CrearNotificacionesService implements ICrearNotificacionesUseCase {
 
     async seEmitioDesde(tipo: TipoNotificacion, desde: Date): Promise<boolean> {
         return await this.notificacionRepository.existeDeTipoDesde(tipo, desde);
+    }
+
+    // Quien apagó un evento en Ajustes no recibe ese aviso (ni en la campana ni por correo)
+    private async segunPreferencias(datos: NuevaNotificacion[]): Promise<NuevaNotificacion[]> {
+        const preferencia = datos.find((dato) => dato.preferencia)?.preferencia;
+        if (!preferencia || !this.preferencias) return datos;
+
+        const apagaron = await this.preferencias.apagaron(
+            datos.map((dato) => dato.usuarioId),
+            preferencia,
+        );
+        return datos.filter((dato) => !apagaron.has(dato.usuarioId));
     }
 
     // Un chat activo no debe llenar la campana del mismo aviso: mientras el usuario no lea

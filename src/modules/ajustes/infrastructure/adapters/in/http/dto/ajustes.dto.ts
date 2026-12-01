@@ -2,7 +2,7 @@ import { IsBoolean, IsIn, ValidateIf } from "class-validator";
 import {
     CARGAS_MAXIMAS,
     EXPIRACIONES,
-    IDIOMAS,
+    RETENCIONES,
     UMBRALES_PLAGA,
     ZONAS_HORARIAS,
     type AjustesPersonales,
@@ -17,13 +17,13 @@ const siLlega = () => ValidateIf((_obj, valor) => valor !== undefined);
 
 // PATCH: todos los campos son opcionales, solo se cambia lo que llega
 export class ActualizarAjustesPersonalesDto implements Partial<AjustesPersonales> {
-    @siLlega() @IsIn(IDIOMAS, opcion(IDIOMAS)) idioma?: string;
     @siLlega() @IsIn(ZONAS_HORARIAS, opcion(ZONAS_HORARIAS)) zonaHoraria?: string;
     @siLlega() @IsBoolean(booleano) pushNavegador?: boolean;
     @siLlega() @IsBoolean(booleano) casosSinAsignar?: boolean;
     @siLlega() @IsBoolean(booleano) alertaPlagaNueva?: boolean;
     @siLlega() @IsBoolean(booleano) despliegues?: boolean;
     @siLlega() @IsBoolean(booleano) fallosOTA?: boolean;
+    @siLlega() @IsBoolean(booleano) aceptaImagenesIa?: boolean;
     @siLlega() @IsBoolean(booleano) nuevasSolicitudes?: boolean;
 }
 
@@ -32,4 +32,5 @@ export class ActualizarAjustesSistemaDto implements Partial<AjustesSistema> {
     @siLlega() @IsIn(CARGAS_MAXIMAS, opcion(CARGAS_MAXIMAS)) cargaMaximaAgronomo?: string;
     @siLlega() @IsIn(UMBRALES_PLAGA, opcion(UMBRALES_PLAGA)) umbralPlagaNueva?: string;
     @siLlega() @IsIn(EXPIRACIONES, opcion(EXPIRACIONES)) expiracionSesion?: string;
+    @siLlega() @IsIn(RETENCIONES, opcion(RETENCIONES)) retencionSolicitudes?: string;
 }

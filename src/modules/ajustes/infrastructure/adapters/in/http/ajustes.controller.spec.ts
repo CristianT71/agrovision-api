@@ -51,7 +51,6 @@ describe("AjustesController (HTTP)", () => {
         await http().patch("/ajustes/mios").set("x-rol", "agronomo").send({ pushNavegador: false }).expect(200);
         const respuesta = await http().get("/ajustes/mios").set("x-rol", "agronomo").expect(200);
         expect(respuesta.body as unknown).toEqual({
-            idioma: "Español (Colombia)",
             zonaHoraria: "Bogotá (UTC−5)",
             pushNavegador: false,
             nuevasSolicitudes: true,
@@ -59,7 +58,7 @@ describe("AjustesController (HTTP)", () => {
     });
 
     it("rechaza valores fuera de las opciones y claves desconocidas", async () => {
-        await http().patch("/ajustes/mios").set("x-rol", "admin").send({ idioma: "Klingon" }).expect(400);
+        await http().patch("/ajustes/mios").set("x-rol", "admin").send({ zonaHoraria: "Marte" }).expect(400);
         await http().patch("/ajustes/mios").set("x-rol", "admin").send({ inventado: true }).expect(400);
     });
 

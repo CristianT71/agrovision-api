@@ -32,8 +32,8 @@ describe("Ajustes - casos de uso", () => {
 
     it("sin nada guardado devuelve los valores por defecto del rol", async () => {
         const agronomo = await servicio.obtenerPersonales("u-1", "agronomo");
-        expect(Object.keys(agronomo).sort()).toEqual(["idioma", "nuevasSolicitudes", "pushNavegador", "zonaHoraria"]);
-        expect(agronomo.idioma).toBe("Español (Colombia)");
+        expect(Object.keys(agronomo).sort()).toEqual(["nuevasSolicitudes", "pushNavegador", "zonaHoraria"]);
+        expect(agronomo.zonaHoraria).toBe("Bogotá (UTC−5)");
 
         const admin = await servicio.obtenerPersonales("u-2", "admin");
         expect(admin).toHaveProperty("fallosOTA", true);
@@ -42,13 +42,13 @@ describe("Ajustes - casos de uso", () => {
 
     it("un PATCH cambia solo lo enviado y conserva lo guardado antes", async () => {
         await servicio.guardarPersonales("u-1", "agronomo", { pushNavegador: false });
-        const resultado = await servicio.guardarPersonales("u-1", "agronomo", { idioma: "English (US)" });
+        const resultado = await servicio.guardarPersonales("u-1", "agronomo", { zonaHoraria: "Lima (UTC−5)" });
 
-        expect(resultado).toMatchObject({ pushNavegador: false, idioma: "English (US)", nuevasSolicitudes: true });
+        expect(resultado).toMatchObject({ pushNavegador: false, zonaHoraria: "Lima (UTC−5)", nuevasSolicitudes: true });
     });
 
     it("ignora las claves sin valor", async () => {
-        await servicio.guardarPersonales("u-1", "admin", { idioma: undefined, despliegues: false });
+        await servicio.guardarPersonales("u-1", "admin", { zonaHoraria: undefined, despliegues: false });
         expect(guardarPersonales).toHaveBeenCalledWith("u-1", { despliegues: false });
     });
 

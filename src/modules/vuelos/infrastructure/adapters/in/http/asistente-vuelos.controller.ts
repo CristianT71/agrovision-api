@@ -21,6 +21,7 @@ import { Roles } from "../../../../../../common/decorators/roles.decorator";
 import { ASISTENTE_VUELOS, type IAsistenteVuelos } from "../../../../domain/ports/in/asistente-vuelos.port";
 import { ConsultarInformeDto, MensajeAsistenteDto } from "./dto/asistente.dto";
 import { VuelosExceptionFilter } from "./vuelos-exception.filter";
+import { ConsentimientoIaGuard } from "./guards/consentimiento-ia.guard";
 
 // Puerta del panel al asistente de n8n. Mismo acceso que el resto de vuelos (solo admin con sesión) y un
 // límite propio por cuenta, porque cada mensaje gasta créditos del modelo de IA.
@@ -32,6 +33,7 @@ export class AsistenteVuelosController {
     constructor(@Inject(ASISTENTE_VUELOS) private readonly asistente: IAsistenteVuelos) {}
 
     @Post(":id/chat")
+    @UseGuards(ConsentimientoIaGuard)
     @HttpCode(200)
     @Throttle({ usuario: { limit: 10, ttl: 60_000 } })
     chat(@Param("id", ParseUUIDPipe) id: string, @Body() dto: MensajeAsistenteDto) {

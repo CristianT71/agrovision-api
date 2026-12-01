@@ -10,6 +10,7 @@ export class NotificacionesSolicitudesAdapter implements INotificadorSolicitudes
     async notificarNuevaSolicitud(datos: { solicitudId: string }): Promise<void> {
         await this.crearNotificacionesService.notificarRol("admin", {
             tipo: "sistema",
+            preferencia: "casosSinAsignar",
             titulo: "Nueva solicitud de revisión",
             descripcion: "Un productor envió una solicitud de revisión para asignar.",
             referenciaTipo: "solicitud",
@@ -22,6 +23,7 @@ export class NotificacionesSolicitudesAdapter implements INotificadorSolicitudes
             {
                 usuarioId: datos.agronomoUsuarioId,
                 tipo: "solicitud_asignada",
+                preferencia: "nuevasSolicitudes",
                 titulo: "Tienes una solicitud asignada",
                 descripcion: "Coordinación te delegó un caso para revisar.",
                 referenciaTipo: "solicitud",
@@ -38,6 +40,7 @@ export class NotificacionesSolicitudesAdapter implements INotificadorSolicitudes
         // Sin referencia: el aviso es del conjunto de casos de la semana, no de una solicitud
         await this.crearNotificacionesService.notificarRol("admin", {
             tipo: "alerta_plaga",
+            preferencia: "alertaPlagaNueva",
             titulo: `Alerta: ${datos.casos} plagas nuevas esta semana`,
             descripcion: `Se superó el umbral de ${datos.umbral} casos por semana. Se sugiere revisar el reentrenamiento del modelo.`,
         });

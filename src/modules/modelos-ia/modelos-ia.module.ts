@@ -14,6 +14,9 @@ import { ManifiestoModelosController } from "./infrastructure/adapters/in/http/m
 import { AlmacenamientoModule } from "../../common/almacenamiento/almacenamiento.module";
 
 import { MODELO_IA_REPOSITORY } from "./domain/ports/out/modelo-ia.repository";
+import { NOTIFICADOR_DESPLIEGUES } from "./domain/ports/out/notificador-despliegues.port";
+import { NotificadorDesplieguesAdapter } from "./infrastructure/adapters/out/notificaciones/notificador-despliegues.adapter";
+import { NotificacionesModule } from "../notificaciones/notificaciones.module";
 import { FIRMADOR_MODELOS } from "./domain/ports/out/firmador-modelos.port";
 import { URLS_ARTEFACTOS } from "./domain/ports/out/urls-artefactos.port";
 import { CONSULTA_ADOPCION } from "./domain/ports/out/consulta-adopcion.port";
@@ -37,6 +40,7 @@ import { DescargarArtefactoService } from "./application/use-cases/descargar-art
         TypeOrmModule.forFeature([TypeOrmModeloIaEntity, TypeOrmMetricaModeloEntity, TypeOrmAuditoriaModeloEntity]),
         AlmacenamientoModule,
         ConfigModule,
+        NotificacionesModule,
     ],
     controllers: [ModelosController, ManifiestoModelosController],
     providers: [
@@ -50,6 +54,10 @@ import { DescargarArtefactoService } from "./application/use-cases/descargar-art
         ActivarKillSwitchService,
         ObtenerManifiestoService,
         DescargarArtefactoService,
+        {
+            provide: NOTIFICADOR_DESPLIEGUES,
+            useClass: NotificadorDesplieguesAdapter,
+        },
         {
             provide: MODELO_IA_REPOSITORY,
             useClass: TypeOrmModeloIaRepository,

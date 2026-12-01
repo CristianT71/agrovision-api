@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { v4 as uuidv4 } from "uuid";
 import type {
     CambiarCanalCommand,
@@ -10,6 +10,10 @@ import type { ModeloIa } from "../../domain/entities/modelo-ia.entity";
 import { RegistroAuditoria } from "../../domain/entities/registro-auditoria.entity";
 import { ReglaNegocioError } from "../../../../common/errors/regla-negocio.error";
 import { aModeloVista } from "./modelo-vista";
+import {
+    NOTIFICADOR_DESPLIEGUES,
+    type INotificadorDespliegues,
+} from "../../domain/ports/out/notificador-despliegues.port";
 
 // RF-09.5: pipeline de liberación borrador → interno → canario → producción
 @Injectable()
@@ -17,6 +21,9 @@ export class CambiarCanalService implements ICambiarCanalUseCase {
     constructor(
         @Inject(MODELO_IA_REPOSITORY)
         private readonly modeloRepository: IModeloIaRepository,
+        @Optional()
+        @Inject(NOTIFICADOR_DESPLIEGUES)
+        private readonly despliegues?: INotificadorDespliegues,
     ) {}
 
     async ejecutar(comando: CambiarCanalCommand): Promise<{ modelo: ModeloVista; retirado: ModeloVista | null }> {
@@ -80,6 +87,14 @@ export class CambiarCanalService implements ICambiarCanalUseCase {
         if (!guardado) {
             throw new ConflictException(
                 "Otro administrador cambió el pipeline al mismo tiempo. Recarga e inténtalo de nuevo.",
+            );
+        }
+
+        // Los canales que no llegan a los celulares (borrador, interno) no generan aviso
+        if (comando.canal !== "borrador" && comando.canal !== "interno") {
+            await this.despliegues?.avisar(
+                `Modelo ${modelo.version}: ${modelo.canal}`,
+                `La versión ${modelo.version} pasó de ${anterior} a ${modelo.canal}.`,
             );
         }
 

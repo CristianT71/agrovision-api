@@ -1,7 +1,12 @@
 import type { TipoNotificacion, TipoReferencia } from "../../entities/notificacion.entity";
 
+// Interruptores de «Eventos» en Ajustes: quien apagó uno no recibe ese aviso
+export type PreferenciaEvento =
+    "casosSinAsignar" | "alertaPlagaNueva" | "despliegues" | "fallosOTA" | "nuevasSolicitudes";
+
 // Lo que otro módulo pide crear: el sistema es el único que genera notificaciones
 export interface NuevaNotificacion {
+    preferencia?: PreferenciaEvento;
     usuarioId: string;
     tipo: TipoNotificacion;
     titulo: string;
