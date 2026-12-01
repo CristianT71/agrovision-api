@@ -13,7 +13,6 @@ describe("Migraciones", () => {
     it.each(readdirSync(DIRECTORIO).filter((a) => a.endsWith(".ts") && !a.endsWith(".spec.ts")))(
         "%s solo exporta clases de migración",
         (archivo) => {
-            // eslint-disable-next-line @typescript-eslint/no-require-imports
             const modulo = require(join(DIRECTORIO, archivo)) as Record<string, unknown>;
             const funciones = Object.values(modulo).filter((v) => typeof v === "function");
             expect(funciones.length).toBeGreaterThan(0);

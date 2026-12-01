@@ -8,6 +8,7 @@ import { normalizarTags } from "../../../../domain/services/normalizar-tags";
 import { parsearSrt } from "../../../../domain/services/parser-srt";
 
 // Interfaz mínima del lector externo; los datos no confiables se normalizan en el dominio.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- carga con tipos acotados a lo que se usa
 const exifr = require("exifr") as {
     parse(entrada: string | Buffer, opciones: Record<string, unknown>): Promise<Record<string, unknown> | undefined>;
 };

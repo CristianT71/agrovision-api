@@ -13,7 +13,37 @@ import { VueloNoEncontradoError } from "../../../../domain/errors/vuelos.error";
 import { TypeOrmAuditoriaVuelosAdapter } from "./typeorm-auditoria-vuelos.adapter";
 
 type Fila = Record<string, any>;
-function vuelo(r: Fila): Vuelo {
+// Columnas tal como salen de PostgreSQL
+type FilaVuelo = {
+    id: string;
+    nombre: string;
+    lote: string | null;
+    notas: string | null;
+    creado_en: string;
+    creado_por: string;
+};
+type FilaArchivo = {
+    id: string;
+    vuelo_id: string;
+    nombre_original: string;
+    tipo: ArchivoVuelo["tipo"];
+    banda: ArchivoVuelo["banda"];
+    mime: string;
+    tamano_bytes: string | number;
+    sha256: string;
+    ruta_almacenamiento: string;
+    capturado_en: string | null;
+    latitud: number | null;
+    longitud: number | null;
+    altitud_absoluta_m: number | null;
+    altura_relativa_m: number | null;
+    tipo_altitud: ArchivoVuelo["tipoAltitud"];
+    rtk_flag: number | null;
+    metadatos: ArchivoVuelo["metadatos"];
+    creado_en: string;
+};
+function vuelo(fila: Fila): Vuelo {
+    const r = fila as FilaVuelo;
     return {
         id: r.id,
         nombre: r.nombre,
@@ -23,7 +53,8 @@ function vuelo(r: Fila): Vuelo {
         creadoPor: r.creado_por,
     };
 }
-function archivo(r: Fila): ArchivoVuelo {
+function archivo(fila: Fila): ArchivoVuelo {
+    const r = fila as FilaArchivo;
     return {
         id: r.id,
         vueloId: r.vuelo_id,
@@ -228,7 +259,7 @@ export class TypeOrmVuelosRepository implements IVuelosRepository {
         );
     }
     async puntos(id: string): Promise<PuntoTraza[]> {
-        const filas: Fila[] = await this.db.query(
+        const filas: FilaArchivo[] = await this.db.query(
             `SELECT id,tipo,banda,capturado_en,latitud,longitud,altitud_absoluta_m FROM vuelo_archivos WHERE vuelo_id=$1 AND latitud IS NOT NULL AND longitud IS NOT NULL ORDER BY capturado_en ASC NULLS LAST,creado_en ASC,id ASC LIMIT 2001`,
             [id],
         );

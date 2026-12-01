@@ -1,10 +1,29 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    ParseUUIDPipe,
+    Patch,
+    Post,
+    Query,
+    UseGuards,
+} from "@nestjs/common";
 import { CompletarPerfilProductorService } from "../../../../application/use-cases/completar-perfil-productor.service";
 import { ListarProductoresService } from "../../../../application/use-cases/listar-productores.service";
 import { ObtenerProductorService } from "../../../../application/use-cases/obtener-productor.service";
 import { ValidarProductorService } from "../../../../application/use-cases/validar-productor.service";
 import { ConsentimientoProductorService } from "../../../../application/use-cases/consentimiento-productor.service";
-import { CompletarPerfilProductorDto, ConsultarProductoresDto, RevocarConsentimientoDto } from "./dto/productores.dto";
+import {
+    CompletarPerfilProductorDto,
+    ConsultarProductoresDto,
+    EliminarCuentaDto,
+    RevocarConsentimientoDto,
+} from "./dto/productores.dto";
+import { EliminarCuentaProductorService } from "../../../../application/use-cases/eliminar-cuenta-productor.service";
 import { JwtAuthGuard } from "../../../../../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../../../../../common/guards/roles.guard";
 import { Roles } from "../../../../../../common/decorators/roles.decorator";
@@ -22,7 +41,16 @@ export class ProductoresController {
         private readonly obtenerProductorService: ObtenerProductorService,
         private readonly validarProductorService: ValidarProductorService,
         private readonly consentimientoService: ConsentimientoProductorService,
+        private readonly eliminarCuentaService: EliminarCuentaProductorService,
     ) {}
+
+    // Elimina la cuenta propia y sus datos (app y página /eliminar-cuenta). El token deja de servir.
+    @Delete("me")
+    @Roles("productor")
+    @HttpCode(HttpStatus.NO_CONTENT)
+    async eliminarMiCuenta(@UsuarioActual("id") usuarioId: string, @Body() _dto: EliminarCuentaDto) {
+        await this.eliminarCuentaService.ejecutar(usuarioId);
+    }
 
     @Post("me")
     @Roles("productor")

@@ -1,7 +1,7 @@
 import type { DataSource, EntityManager } from "typeorm";
 import { TypeOrmVuelosRepository, SQL_RESUMEN, resumenVacio } from "./typeorm-vuelos.repository";
 import type { TypeOrmAuditoriaVuelosAdapter } from "./typeorm-auditoria-vuelos.adapter";
-import type { ArchivoVuelo, PuntoTraza } from "../../../../domain/entities/vuelo";
+import type { ArchivoVuelo } from "../../../../domain/entities/vuelo";
 import { normalizarTags } from "../../../../domain/services/normalizar-tags";
 import { construirTraza } from "../../../../domain/services/traza";
 jest.mock("typeorm", () => ({ DataSource: class {} }));

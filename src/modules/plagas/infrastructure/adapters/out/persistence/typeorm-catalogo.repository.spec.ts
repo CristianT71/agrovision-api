@@ -28,7 +28,7 @@ function preparar() {
 }
 
 describe("TypeOrmCatalogoRepository", () => {
-    it("primer sync lee todas las vigentes y no envía bajas históricas", async () => {
+    it("primer sync lee todas las vigentes y todas las bajas: la app trae fichas de fábrica", async () => {
         const { repo, query, transaction } = preparar();
         const delta = await repo.leerDelta();
         expect(transaction).toHaveBeenCalledTimes(1);
@@ -36,8 +36,13 @@ describe("TypeOrmCatalogoRepository", () => {
         const [sql, parametros] = query.mock.calls[2];
         expect(sql).toContain("$1::timestamptz IS NULL");
         expect(parametros).toEqual([null]);
-        expect(query).toHaveBeenCalledTimes(3);
-        expect(delta).toMatchObject({ deletedIds: [], serverTime: 5000, fichas: [{ catalogId: "Enfermedad_Roya" }] });
+        expect(query).toHaveBeenCalledTimes(4);
+        expect(query.mock.calls[3][1]).toEqual([null]);
+        expect(delta).toMatchObject({
+            deletedIds: ["Plaga_Minador"],
+            serverTime: 5000,
+            fichas: [{ catalogId: "Enfermedad_Roya" }],
+        });
     });
 
     it("delta filtra por updated_at y deleted_at, incluyendo el milisegundo del cursor", async () => {

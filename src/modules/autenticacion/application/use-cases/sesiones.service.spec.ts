@@ -11,7 +11,7 @@ const MINUTO = 60 * 1000;
 const crearSesion = (rol: RolUsuario, haceMinutos: number, inactivaMinutos: number) => {
     const ahora = Date.now();
     const creadaEn = new Date(ahora - haceMinutos * MINUTO);
-    const expiraEn = new Date(creadaEn.getTime() + 12 * 60 * MINUTO);
+    const expiraEn = new Date(creadaEn.getTime() + 365 * 24 * 60 * MINUTO);
     return new SesionUsuario("s-1", "u-1", rol, creadaEn, expiraEn, new Date(ahora - inactivaMinutos * MINUTO));
 };
 
@@ -76,15 +76,25 @@ describe("SesionesService", () => {
     });
 
     it("un sondeo con la sesión vencida por inactividad sigue siendo rechazado", async () => {
+        minutosPanel = 30;
         sesion = crearSesion("admin", 60, 31);
 
         await expect(servicio.verificar("s-1", { esSondeo: true })).rejects.toThrow("inactividad");
     });
 
-    it("cierra la sesión del panel tras 30 minutos sin actividad (RNF-02.2)", async () => {
-        sesion = crearSesion("admin", 60, 31);
+    it("cierra la sesión del panel tras el tiempo configurado sin actividad (RNF-02.2)", async () => {
+        minutosPanel = 7 * 24 * 60;
+        sesion = crearSesion("admin", 8 * 24 * 60, 7 * 24 * 60 + 1);
 
         await expect(servicio.verificar("s-1")).rejects.toThrow("inactividad");
+    });
+
+    it("con 7 días mantiene una sesión creada hace un mes si se usó hace 6 días y reinicia la cuenta", async () => {
+        minutosPanel = 7 * 24 * 60;
+        sesion = crearSesion("agronomo", 30 * 24 * 60, 6 * 24 * 60);
+
+        await expect(servicio.verificar("s-1")).resolves.toBeUndefined();
+        expect(registrarActividad).toHaveBeenCalled();
     });
 
     it("usa la inactividad configurada: con 15 minutos cierra una sesión inactiva hace 20", async () => {
@@ -135,11 +145,11 @@ describe("SesionesService", () => {
         expect(revocar).toHaveBeenCalledWith("s-1", expect.any(Date));
     });
 
-    it("la duración máxima del token depende del rol", () => {
+    it("el token dura un año: lo que cierra antes la sesión es la inactividad", () => {
         const panel = SesionUsuario.iniciar({ id: "a", usuarioId: "u", rol: "agronomo" });
         const app = SesionUsuario.iniciar({ id: "b", usuarioId: "u", rol: "productor" });
 
-        expect(panel.segundosDeVida()).toBe(12 * 60 * 60);
-        expect(app.segundosDeVida()).toBe(30 * 24 * 60 * 60);
+        expect(panel.segundosDeVida()).toBe(365 * 24 * 60 * 60);
+        expect(app.segundosDeVida()).toBe(365 * 24 * 60 * 60);
     });
 });

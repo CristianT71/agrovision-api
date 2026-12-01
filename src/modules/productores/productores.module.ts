@@ -6,6 +6,10 @@ import { TypeOrmProductorRepository } from "./infrastructure/adapters/out/persis
 import { ProductoresController } from "./infrastructure/adapters/in/http/productores.controller";
 
 import { PRODUCTOR_REPOSITORY } from "./domain/ports/out/productor.repository";
+import { BORRADO_CUENTA_REPOSITORY } from "./domain/ports/out/borrado-cuenta.repository";
+import { TypeOrmBorradoCuentaRepository } from "./infrastructure/adapters/out/persistence/typeorm-borrado-cuenta.repository";
+import { EliminarCuentaProductorService } from "./application/use-cases/eliminar-cuenta-productor.service";
+import { AlmacenamientoModule } from "../../common/almacenamiento/almacenamiento.module";
 
 // Casos de uso
 import { CompletarPerfilProductorService } from "./application/use-cases/completar-perfil-productor.service";
@@ -15,7 +19,7 @@ import { ValidarProductorService } from "./application/use-cases/validar-product
 import { ConsentimientoProductorService } from "./application/use-cases/consentimiento-productor.service";
 
 @Module({
-    imports: [TypeOrmModule.forFeature([TypeOrmProductorEntity])],
+    imports: [TypeOrmModule.forFeature([TypeOrmProductorEntity]), AlmacenamientoModule],
     controllers: [ProductoresController],
     providers: [
         CompletarPerfilProductorService,
@@ -23,6 +27,8 @@ import { ConsentimientoProductorService } from "./application/use-cases/consenti
         ObtenerProductorService,
         ValidarProductorService,
         ConsentimientoProductorService,
+        EliminarCuentaProductorService,
+        { provide: BORRADO_CUENTA_REPOSITORY, useClass: TypeOrmBorradoCuentaRepository },
         {
             provide: PRODUCTOR_REPOSITORY,
             useClass: TypeOrmProductorRepository,

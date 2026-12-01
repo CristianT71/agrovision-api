@@ -10,7 +10,7 @@ export class CatalogoPublicoController {
     constructor(private readonly sincronizar: SincronizarCatalogoService) {}
 
     @Get("sync")
-    @Throttle({ publico: { limit: 60, ttl: 60_000 } })
+    @Throttle({ publico: { limit: 300, ttl: 60_000 } })
     async sync(
         @Query() query: CatalogoSyncQueryDto,
         @Headers("if-none-match") ifNoneMatch: string | undefined,

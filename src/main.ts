@@ -11,6 +11,7 @@ import { crearOpcionesCors, leerOrigenesCors, leerSaltosProxy } from "./config/s
 async function bootstrap() {
     const app = await NestFactory.create<NestExpressApplication>(AppModule);
     app.setGlobalPrefix("api");
+    app.disable("x-powered-by");
 
     // Solo la carpeta pública (fotos del catálogo) se sirve directo; las acreditaciones no
     app.use("/archivos/plagas", soloFotosCatalogo);

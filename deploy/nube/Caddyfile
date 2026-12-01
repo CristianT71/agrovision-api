@@ -2,7 +2,24 @@
 # (una o varias direcciones separadas por coma, por ejemplo: agrovision.sbs, nube.agrovision.sbs).
 # Sirve el panel (archivos estáticos en /srv/panel) y reenvía /api y /archivos a la API.
 {$DOMINIOS} {
+	# Solo Let's Encrypt: la app ancla sus raíces; otra autoridad de respaldo la dejaría sin conexión
+	tls {
+		issuer acme
+	}
+
 	encode zstd gzip
+
+	# Cabeceras de seguridad: solo https, sin adivinar tipos, sin incrustar el panel en páginas ajenas
+	# y sin anunciar con qué está hecho el servidor
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-X-Powered-By
+		defer
+	}
 
 	# Los vuelos llegan a 2 GB por archivo
 	request_body {

@@ -19,6 +19,7 @@ const ficha = (cambios: Partial<FichaCatalogo> = {}): FichaCatalogo => ({
     cultivo: "café",
     organosAfectados: ["hoja"],
     descripcion: "Manchas amarillas",
+    sintomas: "",
     medidasContencion: "Manejo de sombra",
     protocoloQuimico: "Texto químico que debe permanecer privado sin aval",
     fotoUrl: null,

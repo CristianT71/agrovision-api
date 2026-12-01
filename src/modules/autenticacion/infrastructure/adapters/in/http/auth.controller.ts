@@ -20,16 +20,17 @@ export class AuthController {
         private readonly politicaDatosService: PoliticaDatosService,
     ) {}
 
-    // Cada solicitud puede enviar un SMS (con costo): máximo 5 por minuto desde la misma IP
+    // Cada solicitud puede enviar un SMS (con costo). El tope es por IP y un salón entero puede compartir
+    // la misma: 30 por minuto. A cada número lo protegen la espera de 30 s y los 5 códigos por hora.
     @Post("solicitar-otp")
-    @Throttle({ publico: { limit: 5, ttl: 60_000 } })
+    @Throttle({ publico: { limit: 30, ttl: 60_000 } })
     @HttpCode(HttpStatus.OK)
     async solicitarOtp(@Body() dto: SolicitarOtpDto) {
         return await this.solicitarOtpService.ejecutar(dto);
     }
 
     @Post("validar-otp")
-    @Throttle({ publico: { limit: 10, ttl: 60_000 } })
+    @Throttle({ publico: { limit: 60, ttl: 60_000 } })
     @HttpCode(HttpStatus.OK)
     async validarOtp(@Body() dto: ValidarOtpDto) {
         return await this.validarOtpService.ejecutar(dto);

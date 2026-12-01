@@ -91,7 +91,7 @@ describe("TypeOrmPlagaRepository - eliminación y protección", () => {
         const query = jest.fn(async (sql: string, params?: unknown[]) => {
             if (sql.includes('AS "serverTime"')) return [{ serverTime: 5000 }];
             if (sql.includes("FROM plagas_catalogo_bajas")) {
-                const since = (params![0] as Date).getTime();
+                const since = (params![0] as Date | null)?.getTime() ?? 0;
                 return bajas.filter((baja) => baja.deletedAt >= since).map(({ catalogId }) => ({ catalogId }));
             }
             if (sql.includes("FROM plagas p")) return vigente ? [vigente] : [];
@@ -120,7 +120,8 @@ describe("TypeOrmPlagaRepository - eliminación y protección", () => {
         expect(await sync.ejecutar(2000)).toMatchObject({ upserted: [], deletedIds: [`Pest_${ID}`] });
         expect((await sync.ejecutar(3000)).deletedIds).toEqual([`Pest_${ID}`]);
         expect((await sync.ejecutar(3001)).deletedIds).toEqual([]);
-        expect((await sync.ejecutar()).deletedIds).toEqual([]);
+        // Una instalación nueva (sin cursor) recibe todas las bajas
+        expect((await sync.ejecutar()).deletedIds).toEqual([`Pest_${ID}`]);
 
         // El SQL existente respalda la simulación; se lee el archivo, no se ejecuta la migración.
         const sql = readFileSync(

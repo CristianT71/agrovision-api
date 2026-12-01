@@ -68,11 +68,11 @@ describe("AjustesController (HTTP)", () => {
     });
 
     it("administrador y agrónomo consultan el tiempo de inactividad del panel", async () => {
-        await http().patch("/ajustes/sistema").set("x-rol", "admin").send({ expiracionSesion: "4 horas" }).expect(200);
+        await http().patch("/ajustes/sistema").set("x-rol", "admin").send({ expiracionSesion: "15 días" }).expect(200);
 
         for (const rol of ["admin", "agronomo"]) {
             const respuesta = await http().get("/ajustes/sesion").set("x-rol", rol).expect(200);
-            expect(respuesta.body as unknown).toEqual({ minutosInactividad: 240 });
+            expect(respuesta.body as unknown).toEqual({ minutosInactividad: 15 * 24 * 60 });
         }
         await http().get("/ajustes/sesion").set("x-rol", "productor").expect(403);
     });

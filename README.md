@@ -98,10 +98,10 @@ Reglas del login:
 - El rol elegido debe ser el de la cuenta; nunca se cambia desde el login (RF-01.2).
 - Un número desconocido solo se registra solo si es de la **app móvil** (productor). Desde el panel se rechaza.
 - Cada login abre una **sesión en el servidor** (tabla `sesiones_usuario`). En el panel se cierra tras
-  **30 minutos sin actividad** (RNF-02.2) y a las 12 horas como máximo; en la app del productor dura 30 días.
+  **7 días sin entrar** (RNF-02.2; cada uso reinicia la cuenta, y el administrador puede cambiarlo en Ajustes entre 1 y 30 días); en la app del productor, tras 30 días sin usarla. Así se piden menos códigos por SMS.
 - `POST /auth/cerrar-sesion` invalida el token en el servidor (RF-01.8).
-- Límite por IP: 5 solicitudes de código por minuto, 10 validaciones por minuto y 5 registros de agrónomo
-  cada 10 minutos. Al superarlo responde **429**.
+- Límite por IP (un mismo Wi-Fi puede ser de muchas personas): 30 solicitudes de código por minuto, 60
+  validaciones por minuto y 5 registros de agrónomo cada 10 minutos. Al superarlo responde **429**.
 
 ## Arquitectura
 

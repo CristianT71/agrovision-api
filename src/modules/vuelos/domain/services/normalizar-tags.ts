@@ -38,6 +38,11 @@ export function tagsLegibles(tags: Record<string, unknown>): Record<string, Json
     return limpiar(tags, 0) as Record<string, Json>;
 }
 
+// Los metadatos llegan sin tipo: un objeto no se convierte en "[object Object]"
+function textoDe(valor: unknown): string {
+    return typeof valor === "string" || typeof valor === "number" ? String(valor) : "";
+}
+
 function aplanar(tags: Record<string, unknown>): Record<string, unknown> {
     const salida: Record<string, unknown> = {};
     const recorrer = (obj: Record<string, unknown>, nivel = 0) => {
@@ -71,12 +76,7 @@ export function clasificar(
         "4": "nir",
     };
     const t = aplanar(tags);
-    const porTag =
-        bandas[
-            String(t.BandName ?? "")
-                .toLowerCase()
-                .replace(/[ _-]/g, "")
-        ] ?? bandas[String(t.SensorIndex)];
+    const porTag = bandas[textoDe(t.BandName).toLowerCase().replace(/[ _-]/g, "")] ?? bandas[String(t.SensorIndex)];
     const sufijo = /_MS_(NIR|RE|G|R)(?:\.[^.]+)$/i.exec(nombre)?.[1]?.toUpperCase();
     const porNombre = sufijo
         ? ({ G: "green", R: "red", RE: "rededge", NIR: "nir" } as const)[sufijo as "G" | "R" | "RE" | "NIR"]
@@ -138,7 +138,9 @@ export function normalizarTags(tags: Record<string, unknown>, nombre: string): D
         : null;
     const crudos = tagsLegibles(tags);
     if (t.DateTimeOriginal != null) {
-        crudos.fechaCapturaOriginal = String(t.DateTimeOriginal).slice(0, 500);
+        crudos.fechaCapturaOriginal = (
+            t.DateTimeOriginal instanceof Date ? t.DateTimeOriginal.toString() : textoDe(t.DateTimeOriginal)
+        ).slice(0, 500);
         crudos.zonaHorariaCaptura = texto("OffsetTimeOriginal") ?? "America/Bogota (UTC-5)";
     }
     if (clasificacion.bandaPorNombre) crudos.bandaInferidaPorNombreNoVerificada = true;

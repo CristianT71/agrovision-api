@@ -29,6 +29,7 @@ interface OpcionesMultipart {
     limits: { fileSize: number; files: number; fields: number; parts: number; fieldNameSize: number };
 }
 // Multer ya es dependencia de platform-express; se declara también de forma directa en package.json.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- multer exporta con module.exports
 const multer = require("multer") as (opciones: OpcionesMultipart) => {
     single(campo: string): (req: Request, res: Response, cb: (error?: Error & { code?: string }) => void) => void;
 };

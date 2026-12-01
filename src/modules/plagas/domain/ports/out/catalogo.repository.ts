@@ -7,6 +7,7 @@ export interface FichaCatalogo {
     cultivo: string;
     organosAfectados: string[];
     descripcion: string;
+    sintomas: string;
     medidasContencion: string;
     protocoloQuimico: string | null;
     fotoUrl: string | null;
