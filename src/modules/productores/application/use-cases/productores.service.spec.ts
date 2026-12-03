@@ -1,5 +1,6 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { CompletarPerfilProductorService } from "./completar-perfil-productor.service";
+import { ListarProductoresService } from "./listar-productores.service";
 import { ObtenerProductorService } from "./obtener-productor.service";
 import { ValidarProductorService } from "./validar-productor.service";
 import { ConsentimientoProductorService } from "./consentimiento-productor.service";
@@ -40,6 +41,7 @@ describe("Productores - casos de uso", () => {
             findByUsuarioId: () => Promise.resolve(productor),
             findByTelefono: () => Promise.resolve(productor),
             findAll: () => Promise.resolve([]),
+            listarPagina: () => Promise.resolve({ total: 0, datos: [] }),
             guardar,
             guardarConsentimiento,
             guardarValidacion,
@@ -123,5 +125,25 @@ describe("Productores - casos de uso", () => {
 
     it("la búsqueda trata % y _ como texto literal", () => {
         expect(escaparLike("50%_café\\")).toBe("50\\%\\_café\\\\");
+    });
+
+    describe("listado paginado (RNF-03.1)", () => {
+        const pedir = async (consulta: Parameters<ListarProductoresService["ejecutar"]>[0]) => {
+            const listarPagina = jest.fn(() => Promise.resolve({ total: 10003, datos: [] as Productor[] }));
+            const resultado = await new ListarProductoresService({ ...repositorio, listarPagina }).ejecutar(consulta);
+            return { resultado, listarPagina };
+        };
+
+        it("sin parámetros devuelve la primera página de 20", async () => {
+            const { resultado, listarPagina } = await pedir({});
+            expect(listarPagina).toHaveBeenCalledWith({}, 1, 20);
+            expect(resultado).toMatchObject({ total: 10003, pagina: 1, limite: 20 });
+        });
+
+        it("nunca entrega más de 100 por página ni páginas menores que 1", async () => {
+            const { resultado, listarPagina } = await pedir({ pagina: 0, limite: 5000, municipio: "Pitalito" });
+            expect(listarPagina).toHaveBeenCalledWith({ municipio: "Pitalito" }, 1, 100);
+            expect(resultado).toMatchObject({ pagina: 1, limite: 100 });
+        });
     });
 });

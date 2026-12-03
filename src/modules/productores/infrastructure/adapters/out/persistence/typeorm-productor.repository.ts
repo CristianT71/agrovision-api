@@ -52,30 +52,51 @@ export class TypeOrmProductorRepository implements IProductorRepository {
         return this.toDomain(entity);
     }
 
-    async findAll(filtros?: FiltrosProductor): Promise<Productor[]> {
+    private condiciones(filtros?: FiltrosProductor): FindOptionsWhere<TypeOrmProductorEntity> | FindOptionsWhere<TypeOrmProductorEntity>[] {
         const base: FindOptionsWhere<TypeOrmProductorEntity> = {};
         if (filtros?.estado) base.estado = filtros.estado;
         // "consentimiento" es booleano: false también es un filtro válido
         if (filtros?.consentimiento !== undefined) base.consentimiento = filtros.consentimiento;
         if (filtros?.municipio) base.municipio = filtros.municipio;
 
-        // Búsqueda libre (RF-03.5): el OR entre nombre y finca se expresa como
+        // Búsqueda libre (RF-03.5): el OR entre nombre, finca, vereda y municipio se expresa como
         // un arreglo de condiciones, repitiendo en cada una el resto de filtros
         const patron = filtros?.busqueda ? `%${escaparLike(filtros.busqueda)}%` : null;
-        const where = patron
+        return patron
             ? [
                   { ...base, nombre: ILike(patron) },
                   { ...base, finca: ILike(patron) },
+                  { ...base, vereda: ILike(patron) },
+                  { ...base, municipio: ILike(patron) },
               ]
             : base;
+    }
 
+    async findAll(filtros?: FiltrosProductor): Promise<Productor[]> {
         const entities = await this.repository.find({
-            where,
+            where: this.condiciones(filtros),
             relations: { usuario: true },
             order: { nombre: "ASC" },
         });
 
         return entities.map((entity) => this.toDomain(entity));
+    }
+
+    // RNF-03.1: el orden incluye el id para que dos productores con el mismo nombre no cambien de página
+    async listarPagina(
+        filtros: FiltrosProductor,
+        pagina: number,
+        limite: number,
+    ): Promise<{ total: number; datos: Productor[] }> {
+        const [entities, total] = await this.repository.findAndCount({
+            where: this.condiciones(filtros),
+            relations: { usuario: true },
+            order: { nombre: "ASC", id: "ASC" },
+            skip: (pagina - 1) * limite,
+            take: limite,
+        });
+
+        return { total, datos: entities.map((entity) => this.toDomain(entity)) };
     }
 
     async guardar(productor: Productor): Promise<Productor> {

@@ -1,6 +1,11 @@
-import { Equals, IsBoolean, IsIn, IsOptional, IsString, Length, MaxLength } from "class-validator";
-import { Transform } from "class-transformer";
+import { Equals, IsBoolean, IsIn, IsInt, IsOptional, IsString, Length, Max, MaxLength, Min } from "class-validator";
+import { Transform, Type } from "class-transformer";
 import type { EstadoProductor } from "../../../../../domain/entities/productor.entity";
+import {
+    LIMITE_POR_DEFECTO,
+    MAX_LIMITE,
+    PAGINA_POR_DEFECTO,
+} from "../../../../../domain/ports/out/productor.repository";
 
 const ESTADOS_PRODUCTOR: EstadoProductor[] = ["registrado", "validado"];
 
@@ -47,6 +52,20 @@ export class ConsultarProductoresDto {
     @IsString()
     @MaxLength(150)
     busqueda?: string;
+
+    // RNF-03.1: paginación en el servidor, igual que /solicitudes y /detecciones
+    @IsOptional()
+    @Type(() => Number)
+    @IsInt({ message: "La página debe ser un número entero." })
+    @Min(1, { message: "La página empieza en 1." })
+    pagina: number = PAGINA_POR_DEFECTO;
+
+    @IsOptional()
+    @Type(() => Number)
+    @IsInt({ message: "El límite debe ser un número entero." })
+    @Min(1, { message: "El límite debe ser al menos 1." })
+    @Max(MAX_LIMITE, { message: `El límite no puede superar ${MAX_LIMITE}.` })
+    limite: number = LIMITE_POR_DEFECTO;
 }
 
 // RF-10.3: la revocación solo procede con confirmación explícita

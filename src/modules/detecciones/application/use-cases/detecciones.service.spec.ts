@@ -98,6 +98,7 @@ describe("Detecciones - casos de uso", () => {
                 findByUsuarioId: jest.fn().mockResolvedValue(PRODUCTOR),
                 findByTelefono: jest.fn(),
                 findAll: jest.fn(),
+                listarPagina: jest.fn(),
                 guardar: jest.fn(),
                 guardarConsentimiento: jest.fn(),
                 guardarValidacion: jest.fn(),

@@ -1,5 +1,5 @@
 import type { Productor } from "../../entities/productor.entity";
-import type { FiltrosProductor } from "../out/productor.repository";
+import type { ConsultaProductores, PaginaProductores } from "../out/productor.repository";
 
 // Identifica al productor: por id (administrador) o por su cuenta (el propio productor)
 export type CriterioProductor = { id: string } | { usuarioId: string };
@@ -20,7 +20,7 @@ export interface ICompletarPerfilProductorUseCase {
 }
 
 export interface IListarProductoresUseCase {
-    ejecutar(filtros: FiltrosProductor): Promise<Productor[]>;
+    ejecutar(consulta: ConsultaProductores): Promise<PaginaProductores>;
 }
 
 export interface IObtenerProductorUseCase {
